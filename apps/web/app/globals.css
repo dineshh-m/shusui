@@ -114,6 +114,8 @@
   /* --sidebar-accent-foreground: hsla(265, 90%, 70%, 0.7); */
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  --success: hsl(120, 60%, 25%);
 }
 
 @layer base {
