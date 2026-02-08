@@ -1,20 +1,34 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
+import { authClient } from "@/lib/auth-client";
+import { App } from "@shusui/shared-types";
 import Image from "next/image";
+import { toast } from "sonner";
 
 interface AppConnectDialogProps {
-  appName: string;
-  appIconUrl: string;
-  appLongDescription: string;
-  installed: boolean;
+  app: App;
 }
 
-export default function AppConnectDialog({
-  appName,
-  appIconUrl,
-  appLongDescription,
-  installed,
-}: AppConnectDialogProps) {
+export default function AppConnectDialog({ app }: AppConnectDialogProps) {
+  const {
+    name: appName,
+    iconURL: appIconUrl,
+    description: appLongDescription,
+    providerId,
+    installed,
+  } = app;
+
+  const handleConnect = async () => {
+    try {
+      await authClient.linkSocial({
+        provider: providerId,
+        callbackURL: `${process.env.NEXT_PUBLIC_APP_URL}/apps?connected=success&app_name=${appName}`,
+      });
+    } catch (error) {
+      console.error("Error connecting app:", error);
+      toast.error("Failed to connect the app. Please try again.");
+    }
+  };
   return (
     <div>
       <div className="flex flex-col gap-4">
@@ -36,7 +50,9 @@ export default function AppConnectDialog({
           {installed ? (
             <Button variant="destructive">Disconnect</Button>
           ) : (
-            <Button variant="default">Connect</Button>
+            <Button variant="default" onClick={handleConnect}>
+              Connect
+            </Button>
           )}
         </div>
       </div>

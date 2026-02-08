@@ -1,6 +1,6 @@
 import AppsTab from "@/components/features/apps/apps-tab";
 
-export default function IntegrationsPage() {
+export default function AppsPage() {
   return (
     <div className="w-full lg:max-w-7xl mx-auto">
       <div className="md:h-24 flex md:items-end shrink-0 pl-4">

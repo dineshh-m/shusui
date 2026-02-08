@@ -28,7 +28,7 @@ const menuItems = [
   },
   {
     title: "Apps",
-    url: "/integrations",
+    url: "/apps",
     icon: <Blocks />,
   },
   {
