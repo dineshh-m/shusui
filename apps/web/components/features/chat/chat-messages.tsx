@@ -1,4 +1,5 @@
 "use client";
+import { UIMessage } from "@ai-sdk/react";
 import ChatMessage from "./chat-message";
 
 export interface Message {
@@ -23,12 +24,17 @@ const messages: Message[] = [
   },
 ];
 
-export default function ChatMessages() {
+interface ChatMessageProps {
+  messages: UIMessage[];
+  isStreaming: boolean;
+}
+
+export default function ChatMessages({ messages, isStreaming }: ChatMessageProps) {
   return (
     // <div className="bg-blue-400 min-h-[700px] overflow-y-auto">
     <>
       {messages.map((message) => (
-        <ChatMessage key={message.id} message={message} />
+        <ChatMessage key={message.id} message={message} isStreaming={isStreaming} />
       ))}
     </>
     // </div>
