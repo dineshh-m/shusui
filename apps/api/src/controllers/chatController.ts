@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { streamText } from "ai";
 import { google } from "@ai-sdk/google";
 import { groq } from "@ai-sdk/groq";
+import { huggingface } from "@ai-sdk/huggingface";
 
 // export async function chat(req: Request, res: Response) {
 //   const { messages } = req.body;
@@ -40,9 +41,10 @@ export async function chat(req: Request, res: Response) {
   // Stream the response from the LLM
   const result = streamText({
     // model: google("gemini-2.0-flash-lite"),
-    model: groq("llama-3.1-8b-instant"),
+    // model: groq("llama-3.1-8b-instant"),
     // model: groq("qwen/qwen3-32b"),
     // model: groq("llama-3.3-70b-versatile"),
+    model: huggingface("deepseek-ai/DeepSeek-V3-0324"),
     messages: [
       {
         role: "system",
