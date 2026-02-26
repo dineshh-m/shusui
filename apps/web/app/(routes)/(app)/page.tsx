@@ -18,14 +18,10 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import ChatInput from "@/components/features/chat/chat-input";
-import ChatMessages from "@/components/features/chat/chat-messages";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { MessageSquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import "streamdown/styles.css";
 
 export default function Home() {
@@ -34,6 +30,14 @@ export default function Home() {
     transport: new DefaultChatTransport({
       api: "http://localhost:5000/api/chat",
       credentials: "include",
+      prepareSendMessagesRequest({ messages, id }) {
+        return {
+          body: {
+            message: messages[messages.length - 1],
+            id,
+          },
+        };
+      },
     }),
     experimental_throttle: 300, // Adjust the throttle time as needed (in milliseconds)
   });
@@ -108,7 +112,7 @@ export default function Home() {
           >
             <PromptInputTextarea
               value={input}
-              placeholder="Say something..."
+              placeholder="Ask anything..."
               onChange={(e) => setInput(e.currentTarget.value)}
               className="pr-12"
             />

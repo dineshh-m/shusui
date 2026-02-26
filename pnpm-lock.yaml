@@ -43,6 +43,9 @@ importers:
       uuidv7:
         specifier: ^1.1.0
         version: 1.1.0
+      zod:
+        specifier: ^4.2.1
+        version: 4.2.1
     devDependencies:
       '@shusui/shared-types':
         specifier: workspace:*
