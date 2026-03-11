@@ -21,8 +21,6 @@ export default function ChatMessage({ message, isStreaming }: ChatMessageProps) 
       {message.role === "user" ? (
         <HumanMessage>
           {message.parts.find((part) => part.type === "text")?.text || ""}
-          {/* // .map((part) => (part.type === "text" ? part.text : ""))
-            // .join("")} */}
         </HumanMessage>
       ) : (
         <AssistantMessage
@@ -30,8 +28,6 @@ export default function ChatMessage({ message, isStreaming }: ChatMessageProps) 
           content={
             message.parts.find((part) => part.type === "text")?.text || ""
           }
-          // .map((part) => (part.type === "text" ? part.text : ""))
-          // .join("")}
         ></AssistantMessage>
       )}
     </div>

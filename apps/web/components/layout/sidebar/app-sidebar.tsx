@@ -62,7 +62,6 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
           <SidebarGroupContent>
             <AppSidebarMenu menuItems={menuItems} />
           </SidebarGroupContent>

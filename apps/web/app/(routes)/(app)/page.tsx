@@ -18,11 +18,12 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
+import { Spinner } from "@/components/ui/spinner";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { MessageSquare } from "lucide-react";
 import { useState } from "react";
-import "streamdown/styles.css";
+import "streamdown/styles.css"; // To enable streamdown
 
 export default function Home() {
   const [input, setInput] = useState("");
@@ -71,6 +72,8 @@ export default function Home() {
   //   bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   // }, [messages]);
 
+  console.log(messages);
+
   return (
     <PromptInputProvider>
       <div className="py-6 relative size-full h-screen">
@@ -103,6 +106,9 @@ export default function Home() {
                   </Message>
                 ))
               )}
+              {(status === "submitted" || status === "streaming") && (
+                <div>{status === "submitted" && <Spinner />}</div>
+              )}
             </ConversationContent>
             <ConversationScrollButton />
           </Conversation>
@@ -114,7 +120,7 @@ export default function Home() {
               value={input}
               placeholder="Ask anything..."
               onChange={(e) => setInput(e.currentTarget.value)}
-              className="pr-12"
+              className="pr-12 h-20"
             />
             <PromptInputSubmit
               status={status === "streaming" ? "streaming" : "ready"}

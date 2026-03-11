@@ -32,7 +32,7 @@ const getAuthenticatedUser = async (opts: any) => {
 // Existing + Enhanced Tools with Much More Detail
 // ────────────────────────────────────────────────
 
-export const getUserInfo = tool({
+export const getGitHubUserInfo = tool({
   description:
     "Gets detailed profile information of the authenticated GitHub user.",
   inputSchema: z.object({}),
@@ -89,9 +89,9 @@ export const getUserInfo = tool({
   },
 });
 
-export const getUserRepos = tool({
+export const getGitHubUserRepos = tool({
   description:
-    "Lists all repositories of the authenticated user with rich metadata.",
+    "Lists all GitHub repositories of the authenticated user with rich metadata.",
   inputSchema: z.object({
     type: z.enum(["all", "owner", "member"]).optional().default("all"),
     sort: z

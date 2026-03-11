@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Request, Response } from "express";
 import cors from "cors";
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
@@ -25,9 +25,16 @@ app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(express.json());
 
 // Add Middleware to protect API routes
+// @ts-ignore
 app.use(authMiddleware);
 
 app.use("/api", appsRouter);
 app.use("/api", chatRouter);
+
+// Global error handler
+app.use((err: any, req: Request, res: Response) => {
+  console.error("Global error handler:", err);
+  res.status(500).json({ error: "Internal Server Error" });
+});
 
 export default app;
