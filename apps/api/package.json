@@ -25,12 +25,17 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.23",
+    "@ai-sdk/groq": "^3.0.24",
+    "@ai-sdk/huggingface": "^1.0.32",
+    "ai": "^6.0.78",
     "better-auth": "^1.4.5",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.44.7",
     "express": "^5.1.0",
     "pg": "^8.16.3",
-    "uuidv7": "^1.1.0"
+    "uuidv7": "^1.1.0",
+    "zod": "^4.2.1"
   }
 }

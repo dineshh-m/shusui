@@ -1,7 +1,7 @@
 import AppSidebar from "@/components/layout/sidebar/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export default async function AppLayout({
@@ -14,6 +14,8 @@ export default async function AppLayout({
       headers: await headers(),
     },
   });
+  const cookieStore = await cookies();
+  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
 
   if (data) {
     console.log("User session:", data);
@@ -28,7 +30,7 @@ export default async function AppLayout({
   return (
     <>
       <main>
-        <SidebarProvider>
+        <SidebarProvider defaultOpen={defaultOpen}>
           <AppSidebar />
           <div className="p-2 w-12">
             <SidebarTrigger className="w-full mx-auto" />

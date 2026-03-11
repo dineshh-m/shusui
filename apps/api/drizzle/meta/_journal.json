@@ -8,6 +8,13 @@
       "when": 1770541727295,
       "tag": "0000_lethal_albert_cleary",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1772350526321,
+      "tag": "0001_youthful_anthem",
+      "breakpoints": true
     }
   ]
 }

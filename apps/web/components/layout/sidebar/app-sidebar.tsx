@@ -14,6 +14,7 @@ import {
 import NavUser from "./nav-user";
 import AppSidebarMenu from "./app-sidebar-menu";
 import Link from "next/link";
+import Image from "next/image";
 
 const menuItems = [
   {
@@ -47,6 +48,12 @@ export default function AppSidebar() {
             <SidebarMenuButton asChild>
               <Link href="/">
                 <Boxes className="size-5! text-primary" />
+                {/* <Image
+                  src="/shusui-logo.png"
+                  alt="Shusui Logo"
+                  width={48}
+                  height={48}
+                /> */}
                 <span className="text-xl font-serif font-semibold">Shusui</span>
               </Link>
             </SidebarMenuButton>
@@ -55,7 +62,6 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
           <SidebarGroupContent>
             <AppSidebarMenu menuItems={menuItems} />
           </SidebarGroupContent>
