@@ -1,9 +1,9 @@
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 import { authMiddleware } from "./middleware/auth-middleware";
-import { chatRouter, appsRouter } from "./routes";
+import { chatRouter, appsRouter, conversationRouter } from "./routes";
 
 const app = express();
 
@@ -30,9 +30,10 @@ app.use(authMiddleware);
 
 app.use("/api", appsRouter);
 app.use("/api", chatRouter);
+app.use("/api/conversation", conversationRouter);
 
 // Global error handler
-app.use((err: any, req: Request, res: Response) => {
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error("Global error handler:", err);
   res.status(500).json({ error: "Internal Server Error" });
 });
