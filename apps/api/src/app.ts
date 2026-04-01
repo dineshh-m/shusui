@@ -30,7 +30,7 @@ app.use(authMiddleware);
 
 app.use("/api", appsRouter);
 app.use("/api", chatRouter);
-app.use("/api/conversation", conversationRouter);
+app.use("/api/conversations", conversationRouter);
 
 // Global error handler
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
