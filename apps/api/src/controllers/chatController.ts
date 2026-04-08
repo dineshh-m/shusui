@@ -15,6 +15,7 @@ import { groq } from "@ai-sdk/groq";
 import { getChatSystemPrompt } from "../prompts/chatPrompt";
 import { ChatRequestBody } from "../schemas/chatSchema";
 import {
+  generateConversationTitle,
   getMessagesByConversationId,
   saveMessages,
 } from "../services/chatService";
@@ -47,6 +48,8 @@ export async function chat(req: Request, res: Response) {
   );
   const previousMessages = await getMessagesByConversationId(conversationId);
   console.log("Previous messages:", previousMessages);
+  const isFirstMessage = previousMessages.length === 0;
+
   const allMessages = [...previousMessages, message];
 
   const modelMessages = [
@@ -75,6 +78,14 @@ export async function chat(req: Request, res: Response) {
     async onFinish({ responseMessage }) {
       try {
         await saveMessages(conversationId, [message, responseMessage]);
+
+        if (isFirstMessage) {
+          const userText = message.parts
+            .filter((p) => p.type === "text")
+            .map((p) => p.text)
+            .join(" ");
+          await generateConversationTitle(conversationId, userText);
+        }
       } catch (error) {
         console.error("Failed to save messages:", error);
       }

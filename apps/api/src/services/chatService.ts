@@ -1,8 +1,10 @@
 import { asc, eq } from "drizzle-orm";
-import { UIMessage } from "ai";
+import { UIMessage, generateText } from "ai";
 import { uuidv7 } from "uuidv7";
+import { groq } from "@ai-sdk/groq";
 import { db } from "../db/drizzle";
 import { messages, MessagePart, MessageMetadata } from "../db/schema/message";
+import { updateConversationTitle } from "./conversationService";
 
 export async function saveMessages(
   conversationId: string,
@@ -17,6 +19,24 @@ export async function saveMessages(
   }));
 
   await db.insert(messages).values(rows).onConflictDoNothing();
+}
+
+export async function generateConversationTitle(
+  conversationId: string,
+  userMessage: string,
+) {
+  try {
+    const { text: title } = await generateText({
+      model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
+      system:
+        "Generate a short, concise title (max 6 words) for a conversation based on the user's first message. Return ONLY the title text, nothing else. No quotes, no punctuation at the end.",
+      prompt: userMessage,
+    });
+
+    await updateConversationTitle(conversationId, title.trim());
+  } catch (error) {
+    console.error("Failed to generate conversation title:", error);
+  }
 }
 
 export async function getMessagesByConversationId(

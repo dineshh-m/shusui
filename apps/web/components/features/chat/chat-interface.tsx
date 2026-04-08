@@ -21,10 +21,12 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Spinner } from "@/components/ui/spinner";
 import {
+  conversationsKey,
   useConversationMessages,
   useCreateConversation,
 } from "@/lib/queries/use-conversations";
 import { useConversationStore } from "@/lib/stores/use-conversation-store";
+import { useQueryClient } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import { Lightbulb, MessageSquare, Sparkles, Zap } from "lucide-react";
@@ -49,6 +51,7 @@ interface ChatInterfaceProps {
 
 export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
+  const queryClient = useQueryClient();
   const { messages, status, sendMessage, setMessages } = useChat({
     transport: new DefaultChatTransport({
       api: "http://localhost:5000/api/chat",
@@ -63,6 +66,9 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
       },
     }),
     experimental_throttle: 300,
+    onFinish: () => {
+      queryClient.invalidateQueries({ queryKey: conversationsKey.all });
+    },
   });
   const currentConversation = useConversationStore(
     (state) => state.currentConversation,
