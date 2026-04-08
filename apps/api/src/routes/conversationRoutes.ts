@@ -12,5 +12,6 @@ router.post(
 );
 
 router.get("/", conversationController.getConversations);
+router.get("/:conversationId/messages", conversationController.getConversationMessages);
 
 export default router;

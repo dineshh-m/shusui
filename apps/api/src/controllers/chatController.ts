@@ -13,9 +13,16 @@ import githubTools from "../tools/github";
 import { google } from "@ai-sdk/google";
 import { groq } from "@ai-sdk/groq";
 import { getChatSystemPrompt } from "../prompts/chatPrompt";
+import { ChatRequestBody } from "../schemas/chatSchema";
+import {
+  getMessagesByConversationId,
+  saveMessages,
+} from "../services/chatService";
 
 export async function chat(req: Request, res: Response) {
-  const { message } = req.body;
+  const { message }: { message: UIMessage } = req.body;
+  const metadata = message.metadata as Record<string, unknown>;
+  const conversationId = metadata.conversationId as string;
 
   // Fetch the access token
   const { accessToken: githubAccessToken } = await auth.api.getAccessToken({
@@ -33,10 +40,21 @@ export async function chat(req: Request, res: Response) {
     ...githubTools,
   };
 
+  // Fetch previous messages from the database
+  console.log(
+    "Fetching previous messages for conversation ID:",
+    conversationId,
+  );
+  const previousMessages = await getMessagesByConversationId(conversationId);
+  console.log("Previous messages:", previousMessages);
+  const allMessages = [...previousMessages, message];
+
   const modelMessages = [
     { role: "system", content: getChatSystemPrompt() } as SystemModelMessage,
-    ...(await convertToModelMessages([message] as UIMessage[])),
+    ...(await convertToModelMessages(allMessages)),
   ];
+
+  console.log("Model messages: ", modelMessages);
 
   // Stream the response from the LLM
   const result = streamText({
@@ -54,13 +72,12 @@ export async function chat(req: Request, res: Response) {
   });
 
   result.pipeUIMessageStreamToResponse(res, {
-    onFinish({ responseMessage }) {
-      // console.log("Final messages: ", messages);
-      // messages.forEach((msg) => {
-      //   console.log("Message: ", msg.parts);
-      //   console.log("-------------------");
-      // });
-      console.log("Response message: ", responseMessage);
+    async onFinish({ responseMessage }) {
+      try {
+        await saveMessages(conversationId, [message, responseMessage]);
+      } catch (error) {
+        console.error("Failed to save messages:", error);
+      }
     },
   });
 

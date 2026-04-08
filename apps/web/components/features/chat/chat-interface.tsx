@@ -21,10 +21,10 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Spinner } from "@/components/ui/spinner";
 import { useCreateConversation } from "@/lib/queries/use-conversations";
+import { useConversationStore } from "@/lib/stores/use-conversation-store";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
+import { DefaultChatTransport, UIMessage } from "ai";
 import { MessageSquare, WindArrowDown } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import "streamdown/styles.css"; // To enable streamdown
 
@@ -33,7 +33,6 @@ interface ChatInterfaceProps {
 }
 
 export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
-  const router = useRouter();
   const [input, setInput] = useState("");
   const { messages, status, sendMessage } = useChat({
     transport: new DefaultChatTransport({
@@ -50,19 +49,37 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
     }),
     experimental_throttle: 300, // Adjust the throttle time as needed (in milliseconds)
   });
+  const currentConversation = useConversationStore(
+    (state) => state.currentConversation,
+  );
+  const setCurrentConversation = useConversationStore(
+    (state) => state.setCurrentConversation,
+  );
   const createConversation = useCreateConversation();
 
   const handleSubmit = async (message: PromptInputMessage) => {
-    // router.replace("/chat/123"); // Replace with actual conversation ID after creation
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files?.length);
     if (!(hasText || hasAttachments)) {
       return;
     }
-    const conversation = await createConversation.mutateAsync();
-    // @ts-expect-error - we know the conversation object has an id, but the type is currently just object
-    window.history.pushState({}, "", `/chat/${conversation.data.id}`);
-    sendMessage({ text: message.text });
+    if (!currentConversation) {
+      const conversation = await createConversation.mutateAsync();
+      // @ts-expect-error - we know the conversation object has an id, but the type is currently just object
+      const conversationId = conversation.data.id;
+      setCurrentConversation({ id: conversationId });
+      window.history.pushState({}, "", `/chat/${conversationId}`);
+      sendMessage({
+        text: message.text,
+        metadata: { conversationId: conversationId },
+      });
+      setInput("");
+      return;
+    }
+    sendMessage({
+      text: message.text,
+      metadata: { conversationId: currentConversation?.id },
+    });
     setInput("");
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import ConversationHistoryCollapsible from "@/components/features/conversation/conversation-history-collapsible";
 import {
   Collapsible,
   CollapsibleContent,
@@ -41,20 +42,17 @@ export default function AppSidebarMenu({ menuItems }: AppSidebarMenuProps) {
                     pathname !== item.url && "text-muted-foreground",
                   )}
                 >
-                  <Link href={item.url}>
+                  {/* <Link href={item.url}> */}
+                  <span className="hover:cursor-pointer">
                     {item.icon}
                     <span>{item.title}</span>
                     <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                  </Link>
+                  </span>
+                  {/* </Link> */}
                 </SidebarMenuButton>
               </CollapsibleTrigger>
               <CollapsibleContent>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>Hello</SidebarMenuSubItem>
-                  <SidebarMenuSubItem>Hello</SidebarMenuSubItem>
-                  <SidebarMenuSubItem>Hello</SidebarMenuSubItem>
-                  <SidebarMenuSubItem>Hello</SidebarMenuSubItem>
-                </SidebarMenuSub>
+                <ConversationHistoryCollapsible />
               </CollapsibleContent>
             </SidebarMenuSubItem>
           </Collapsible>
@@ -62,7 +60,12 @@ export default function AppSidebarMenu({ menuItems }: AppSidebarMenuProps) {
           <SidebarMenuItem key={item.title}>
             <SidebarMenuButton
               asChild
-              isActive={pathname === item.url}
+              isActive={
+                item.url === "/"
+                  ? pathname.split("/")[1] === "" ||
+                    pathname.split("/")[1] === "chat"
+                  : pathname.split("/")[1] === item.url
+              }
               className={cn(pathname !== item.url && "text-muted-foreground")}
             >
               <Link href={item.url}>
