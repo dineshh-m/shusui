@@ -20,13 +20,28 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Spinner } from "@/components/ui/spinner";
-import { useCreateConversation } from "@/lib/queries/use-conversations";
+import {
+  useConversationMessages,
+  useCreateConversation,
+} from "@/lib/queries/use-conversations";
 import { useConversationStore } from "@/lib/stores/use-conversation-store";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
-import { MessageSquare, WindArrowDown } from "lucide-react";
-import { useState } from "react";
+import { Lightbulb, MessageSquare, Sparkles, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import "streamdown/styles.css"; // To enable streamdown
+
+const suggestions = [
+  {
+    icon: <Lightbulb className="size-4" />,
+    text: "Summarize my recent Jira tickets",
+  },
+  { icon: <Zap className="size-4" />, text: "What are my open pull requests?" },
+  {
+    icon: <Sparkles className="size-4" />,
+    text: "Help me draft a standup update",
+  },
+];
 
 interface ChatInterfaceProps {
   conversationId?: string; // Pass the conversation ID as a prop
@@ -34,7 +49,7 @@ interface ChatInterfaceProps {
 
 export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
-  const { messages, status, sendMessage } = useChat({
+  const { messages, status, sendMessage, setMessages } = useChat({
     transport: new DefaultChatTransport({
       api: "http://localhost:5000/api/chat",
       credentials: "include",
@@ -47,7 +62,7 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
         };
       },
     }),
-    experimental_throttle: 300, // Adjust the throttle time as needed (in milliseconds)
+    experimental_throttle: 300,
   });
   const currentConversation = useConversationStore(
     (state) => state.currentConversation,
@@ -56,6 +71,37 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
     (state) => state.setCurrentConversation,
   );
   const createConversation = useCreateConversation();
+
+  // Sync conversationId prop to store
+  useEffect(() => {
+    if (conversationId) {
+      setCurrentConversation({ id: conversationId });
+    } else {
+      setCurrentConversation(null);
+    }
+  }, [conversationId, setCurrentConversation]);
+
+  // Fetch and load message history when conversationId is provided
+  const { data: conversationMessages, isLoading: isLoadingHistory } =
+    useConversationMessages(conversationId || "");
+  const historyLoadedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      conversationId &&
+      conversationMessages &&
+      historyLoadedRef.current !== conversationId
+    ) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const history = (conversationMessages as any)?.data as
+        | UIMessage[]
+        | undefined;
+      if (history && history.length > 0) {
+        setMessages(history);
+        historyLoadedRef.current = conversationId;
+      }
+    }
+  }, [conversationId, conversationMessages, setMessages]);
 
   const handleSubmit = async (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
@@ -66,12 +112,12 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
     if (!currentConversation) {
       const conversation = await createConversation.mutateAsync();
       // @ts-expect-error - we know the conversation object has an id, but the type is currently just object
-      const conversationId = conversation.data.id;
-      setCurrentConversation({ id: conversationId });
-      window.history.pushState({}, "", `/chat/${conversationId}`);
+      const newConversationId = conversation.data.id;
+      setCurrentConversation({ id: newConversationId });
+      window.history.pushState({}, "", `/chat/${newConversationId}`);
       sendMessage({
         text: message.text,
-        metadata: { conversationId: conversationId },
+        metadata: { conversationId: newConversationId },
       });
       setInput("");
       return;
@@ -83,26 +129,7 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
     setInput("");
   };
 
-  // useEffect(() => {
-  //   if (!scrollAreaRef.current) return;
-
-  //   const viewport = scrollAreaRef.current.querySelector(
-  //     "[data-radix-scroll-area-viewport]",
-  //   ) as HTMLElement | null;
-
-  //   if (viewport) {
-  //     viewport.scrollTo({
-  //       top: viewport.scrollHeight, // Add some extra space to ensure the last message is fully visible
-  //       behavior: "smooth",
-  //     });
-  //   }
-  // }, [messages]);
-
-  // useEffect(() => {
-  //   bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  // }, [messages]);
-
-  console.log(messages);
+  const isExistingConversation = Boolean(conversationId);
 
   return (
     <PromptInputProvider>
@@ -110,11 +137,40 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
         <div className="flex flex-col h-full">
           <Conversation>
             <ConversationContent className="max-w-3xl mx-auto text-base">
-              {messages.length === 0 ? (
+              {isLoadingHistory && isExistingConversation ? (
+                <div className="flex size-full items-center justify-center">
+                  <Spinner className="size-6" />
+                </div>
+              ) : messages.length === 0 && !isExistingConversation ? (
+                <ConversationEmptyState className="gap-6">
+                  <div className="flex flex-col items-center gap-2">
+                    <Sparkles className="size-10 text-muted-foreground" />
+                    <h2 className="text-xl font-semibold">
+                      How can I help you today?
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Ask me anything or pick a suggestion below
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {suggestions.map((s) => (
+                      <button
+                        key={s.text}
+                        type="button"
+                        onClick={() => setInput(s.text)}
+                        className="flex items-center gap-2 rounded-lg border px-4 py-2 text-sm hover:bg-muted transition-colors"
+                      >
+                        {s.icon}
+                        {s.text}
+                      </button>
+                    ))}
+                  </div>
+                </ConversationEmptyState>
+              ) : messages.length === 0 ? (
                 <ConversationEmptyState
                   icon={<MessageSquare className="size-12" />}
-                  title="Start a conversation"
-                  description="Type a message below to begin chatting"
+                  title="No messages yet"
+                  description="Start typing to continue this conversation"
                 />
               ) : (
                 messages.map((message) => (

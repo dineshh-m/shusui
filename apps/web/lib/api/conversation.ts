@@ -30,3 +30,12 @@ export async function getConversationById(id: string): Promise<object> {
   const conversation = await response.json();
   return conversation;
 }
+
+export async function getConversationMessages(id: string): Promise<object> {
+  const response = await fetcher("GET", `/api/conversations/${id}/messages`, {});
+  if (!response.ok) {
+    throw new Error("Error fetching conversation messages");
+  }
+  const messages = await response.json();
+  return messages;
+}
