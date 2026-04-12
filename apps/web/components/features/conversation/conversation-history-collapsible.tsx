@@ -33,19 +33,19 @@ export default function ConversationHistoryCollapsible() {
   const conversations = data?.data || [];
 
   return (
-    <div className="border-t">
-      {/* Conversation history items would go here */}
+    <div className="mt-2">
       {conversations && conversations.length > 0 ? (
-        <SidebarMenuSub className="my-4">
-          <ScrollArea className="h-140 pr-3">
+        <SidebarMenuSub className="mx-0 border-l-0 px-1">
+          <ScrollArea className="h-140">
             {conversations.map((conversation) => (
               <SidebarMenuSubItem key={conversation.id}>
                 <SidebarMenuSubButton
                   isActive={currentConversation?.id === conversation.id}
                   asChild
+                  className="h-8 px-2 text-xs"
                 >
                   <Link href={`/chat/${conversation.id}`}>
-                    {conversation.title}
+                    <span className="truncate">{conversation.title}</span>
                   </Link>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
@@ -53,7 +53,9 @@ export default function ConversationHistoryCollapsible() {
           </ScrollArea>
         </SidebarMenuSub>
       ) : (
-        <div>No conversations found.</div>
+        <div className="text-muted-foreground text-xs px-2 py-4 text-center">
+          No conversations found.
+        </div>
       )}
     </div>
   );

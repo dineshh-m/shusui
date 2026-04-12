@@ -64,8 +64,8 @@ export async function chat(req: Request, res: Response) {
     // model: huggingface("Qwen/Qwen3.5-397B-A17B"),
     // model: google("gemini-2.0-flash-lite"),
     // model: google("gemini-2.0-flash"),
-    // model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
-    model: groq("moonshotai/kimi-k2-instruct-0905"),
+    model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
+    // model: groq("moonshotai/kimi-k2-instruct-0905"),
     tools,
     experimental_context: {
       userAccessTokens,
