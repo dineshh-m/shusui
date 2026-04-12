@@ -3,9 +3,17 @@ import { Card, CardContent } from "@/components/ui/card";
 import { App } from "@shusui/shared-types";
 import Image from "next/image";
 
-export default function AppCard({ app }: { app: App }) {
+export default function AppCard({
+  app,
+  ref,
+  ...props
+}: { app: App } & React.ComponentPropsWithRef<"div">) {
   return (
-    <Card key={app.id} className="hover:cursor-pointer py-4 hover:bg-accent/60">
+    <Card
+      ref={ref}
+      className="hover:cursor-pointer py-4 hover:bg-accent/60"
+      {...props}
+    >
       <CardContent className="flex gap-2 items-start justify-start">
         <div className="w-8 h-8 flex items-center justify-center rounded">
           <Image src={app.iconURL} alt={app.name} width={32} height={32} />

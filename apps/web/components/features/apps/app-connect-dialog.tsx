@@ -30,31 +30,29 @@ export default function AppConnectDialog({ app }: AppConnectDialogProps) {
     }
   };
   return (
-    <div>
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
-          <Image
-            src={appIconUrl}
-            alt={`${appName} icon`}
-            width={48}
-            height={48}
-            className="rounded"
-          />
-          <h2 className="text-xl font-semibold">{appName}</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">{appLongDescription}</p>
-        <div className="mt-6 flex justify-end gap-4">
-          <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DialogClose>
-          {installed ? (
-            <Button variant="destructive">Disconnect</Button>
-          ) : (
-            <Button variant="default" onClick={handleConnect}>
-              Connect
-            </Button>
-          )}
-        </div>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <Image
+          src={appIconUrl}
+          alt={`${appName} icon`}
+          width={48}
+          height={48}
+          className="rounded"
+        />
+        <h2 className="text-xl font-semibold">{appName}</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">{appLongDescription}</p>
+      <div className="mt-6 flex justify-end gap-4">
+        <DialogClose asChild>
+          <Button variant="outline">Cancel</Button>
+        </DialogClose>
+        {installed ? (
+          <Button variant="destructive">Disconnect</Button>
+        ) : (
+          <Button variant="default" onClick={handleConnect}>
+            Connect
+          </Button>
+        )}
       </div>
     </div>
   );
