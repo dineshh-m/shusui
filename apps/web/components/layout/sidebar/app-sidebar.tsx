@@ -23,11 +23,6 @@ const menuItems = [
     icon: <PenSquare />,
   },
   {
-    title: "History",
-    url: "/history",
-    icon: <History />,
-  },
-  {
     title: "Apps",
     url: "/apps",
     icon: <Blocks />,
@@ -36,6 +31,11 @@ const menuItems = [
     title: "Notifications",
     url: "/notifications",
     icon: <Bell />,
+  },
+  {
+    title: "History",
+    url: "/history",
+    icon: <History />,
   },
 ];
 
