@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   convertToModelMessages,
+  pipeUIMessageStreamToResponse,
   stepCountIs,
   streamText,
   SystemModelMessage,
@@ -74,7 +75,9 @@ export async function chat(req: Request, res: Response) {
     messages: modelMessages,
   });
 
-  result.pipeUIMessageStreamToResponse(res, {
+  // Strip sensitive tool output from the stream before sending to frontend.
+  // Tool results may contain private data from user-connected apps (GitHub, Jira, etc.).
+  const uiStream = result.toUIMessageStream({
     async onFinish({ responseMessage }) {
       try {
         await saveMessages(conversationId, [message, responseMessage]);
@@ -90,6 +93,23 @@ export async function chat(req: Request, res: Response) {
         console.error("Failed to save messages:", error);
       }
     },
+  });
+
+  const sanitizedStream = uiStream.pipeThrough(
+    new TransformStream({
+      transform(chunk, controller) {
+        if (chunk.type === "tool-output-available") {
+          controller.enqueue({ ...chunk, output: undefined });
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+
+  pipeUIMessageStreamToResponse({
+    stream: sanitizedStream,
+    response: res,
   });
 
   // const steps = await result.steps;
