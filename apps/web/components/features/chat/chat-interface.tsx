@@ -11,6 +11,7 @@ import {
   MessageContent,
   MessageResponse,
 } from "@/components/ai-elements/message";
+import { ToolActivity } from "@/components/ai-elements/tool-activity";
 import {
   PromptInput,
   PromptInputMessage,
@@ -70,6 +71,7 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
       queryClient.invalidateQueries({ queryKey: conversationsKey.all });
     },
   });
+  console.log("Messages in ChatInterface:", messages);
   const currentConversation = useConversationStore(
     (state) => state.currentConversation,
   );
@@ -183,16 +185,27 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
                   <Message from={message.role} key={message.id}>
                     <MessageContent>
                       {message.parts.map((part, i) => {
-                        switch (part.type) {
-                          case "text": // we don't use any reasoning or tool calls in this example
-                            return (
-                              <MessageResponse key={`${message.id}-${i}`}>
-                                {part.text}
-                              </MessageResponse>
-                            );
-                          default:
-                            return null;
+                        if (part.type === "text") {
+                          return (
+                            <MessageResponse key={`${message.id}-${i}`}>
+                              {part.text}
+                            </MessageResponse>
+                          );
                         }
+                        if (
+                          // "toolName" in part &&
+                          part.type.startsWith("tool-") &&
+                          "state" in part
+                        ) {
+                          return (
+                            <ToolActivity
+                              key={`${message.id}-${i}`}
+                              toolName={part.type.replace("tool-", "")}
+                              state={part.state as string}
+                            />
+                          );
+                        }
+                        return null;
                       })}
                     </MessageContent>
                   </Message>
