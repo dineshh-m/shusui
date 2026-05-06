@@ -71,7 +71,6 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
       queryClient.invalidateQueries({ queryKey: conversationsKey.all });
     },
   });
-  console.log("Messages in ChatInterface:", messages);
   const currentConversation = useConversationStore(
     (state) => state.currentConversation,
   );

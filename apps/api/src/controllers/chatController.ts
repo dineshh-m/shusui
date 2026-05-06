@@ -43,12 +43,7 @@ export async function chat(req: Request, res: Response) {
   };
 
   // Fetch previous messages from the database
-  console.log(
-    "Fetching previous messages for conversation ID:",
-    conversationId,
-  );
   const previousMessages = await getMessagesByConversationId(conversationId);
-  console.log("Previous messages:", previousMessages);
   const isFirstMessage = previousMessages.length === 0;
 
   const allMessages = [...previousMessages, message];
@@ -58,20 +53,21 @@ export async function chat(req: Request, res: Response) {
     ...(await convertToModelMessages(allMessages)),
   ];
 
-  console.log("Model messages: ", modelMessages);
-
   // Stream the response from the LLM
   const result = streamText({
-    // model: huggingface("Qwen/Qwen3.5-397B-A17B"),
+    // model: huggingface(
+    //   "Jackrong/Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled",
+    // ),
     // model: google("gemini-2.0-flash-lite"),
     // model: google("gemini-2.0-flash"),
-    model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
-    // model: groq("moonshotai/kimi-k2-instruct-0905"),
+    // model: google("zai-org/GLM-5.1"),
+    // model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
+    model: groq("openai/gpt-oss-20b"),
     tools,
     experimental_context: {
       userAccessTokens,
     },
-    stopWhen: stepCountIs(5),
+    stopWhen: stepCountIs(50),
     messages: modelMessages,
   });
 

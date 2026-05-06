@@ -28,6 +28,7 @@ interface AppSidebarMenuProps {
 
 export default function AppSidebarMenu({ menuItems }: AppSidebarMenuProps) {
   const pathname = usePathname();
+  console.log(pathname.split("/"));
   return (
     <SidebarMenu>
       {menuItems.map((item) =>
@@ -64,7 +65,7 @@ export default function AppSidebarMenu({ menuItems }: AppSidebarMenuProps) {
                 item.url === "/"
                   ? pathname.split("/")[1] === "" ||
                     pathname.split("/")[1] === "chat"
-                  : pathname.split("/")[1] === item.url
+                  : pathname === item.url
               }
               className={cn(pathname !== item.url && "text-muted-foreground")}
             >
